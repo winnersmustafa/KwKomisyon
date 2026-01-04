@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>KW Komisyon Paneli Pro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root {
+    --primary: #4f46e5;
+    --success: #059669;
+    --danger: #dc2626;
+    --text-main: #1f2937;
+    --text-muted: #6b7280;
+    --bg: #f3f4f6;
+    --card-orange: #fff7ed;     
+    --card-blue: #eff6ff;       
+    --card-result: #4b5563;        
+  }
+
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; max-width: 550px; margin: 20px auto; padding: 15px; background: var(--bg); color: var(--text-main); }
+  
+  .card { border-radius: 12px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.05); }
+  
+  .hero-card { background: var(--card-orange); border: 2px solid #fdba74; text-align: center; padding: 30px 20px; border-radius: 16px; position: relative; }
+  .settings-card { background: var(--card-blue); border: 1px solid #dbeafe; }
+  .result-card { background: var(--card-result); color: white; }
+
+  .hero-card label { color: #9a3412; font-size: 18px; margin-bottom: 8px; font-weight: 800; }
+  
+  .input-wrapper { position: relative; display: inline-block; width: 100%; }
+  .hero-card input { 
+    width: 90%; font-size: 38px; font-weight: 900; text-align: center; 
+    border: none; background: transparent; border-bottom: 4px solid #fb923c; outline: none; color: #7c2d12;
+    padding-right: 30px;
+  }
+  .input-wrapper::after { content: "₺"; position: absolute; right: 10%; bottom: 8px; font-size: 30px; font-weight: 900; color: #7c2d12; }
+
+  label { font-weight: bold; display: block; margin-top: 15px; font-size: 14.5px; }
+  small { display: block; color: var(--text-muted); font-size: 12.5px; margin-top: 5px; line-height: 1.4; }
+  .result-card small { color: #d1d5db; }
+  
+  .std-input, select { width: 100%; padding: 12px; margin-top: 8px; border: 1.5px solid #d1d5db; border-radius: 8px; font-size: 15px; box-sizing: border-box; background: #fff; transition: all 0.3s ease; }
+  .readonly-input { background: rgba(255,255,255,0.5); color: #4b5563; cursor: not-allowed; border-style: dashed; font-weight: bold; }
+
+  .bg-yes { background-color: #d1fae5 !important; color: #065f46 !important; border-color: #34d399 !important; font-weight: bold; }
+  .bg-no { background-color: #fee2e2 !important; color: #991b1b !important; border-color: #f87171 !important; font-weight: bold; }
+
+  #capTebrik { color: var(--success); font-weight: 700; font-size: 13px; margin-top: 8px; display: none; }
+
+  .result-row { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 15px; }
+  .result-val { font-weight: bold; font-size: 17px; }
+  
+  .net-box { background: var(--success); color: white; padding: 20px; border-radius: 12px; margin-top: 20px; }
+  .net-box span:last-child { font-size: 28px; font-weight: 900; }
+
+  .warning { color: var(--danger); font-size: 14px; font-weight: bold; margin-top: 10px; min-height: 20px; text-align: center; }
+  .btn-print { width: 100%; padding: 14px; background: #111827; color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 20px; }
+
+  .badge-pre-cap { color: #60a5fa !important; }
+  .badge-post-cap { color: #4ade80 !important; }
+
+  /* İmza Stili */
+  .footer-credit { text-align: center; margin-top: 30px; font-size: 13px; color: var(--text-muted); font-style: italic; opacity: 0.8; }
+
+  @media print { .no-print { display: none !important; } .card { box-shadow: none; border: 1px solid #ddd; } }
+</style>
+</head>
+<body>
+
+<div class="card hero-card no-print">
+  <label for="satis">KDV Hariç Satış Tutarını Giriniz</label>
+  <div class="input-wrapper">
+    <input type="text" id="satis" placeholder="0" oninput="runAll(this)">
+  </div>
+  <small style="color: #c2410c; font-weight: 600;">Fatura kesmiş bile olsanız mutlaka KDV'siz rakamnızı giriniz</small>
+  <div id="uyari" class="warning"></div>
+</div>
+
+<div class="card settings-card no-print">
+  <div style="display: flex; gap: 10px;">
+    <div style="flex: 1;">
+      <label>CAP Yılınızı Seçiniz</label>
+      <select id="capYili" onchange="runAll()">
+        <option value="2025">2025</option>
+        <option value="2026">2026</option>
+      </select>
+    </div>
+    <div style="flex: 1;">
+      <label>CAP Oldunuz mu?</label>
+      <select id="cap" onchange="updateColors(); runAll();">
+        <option value="HAYIR">HAYIR</option>
+        <option value="EVET">EVET</option>
+      </select>
+      <div id="capTebrik">🎉 CAP olduğunuz için tebrikler!</div>
+    </div>
+  </div>
+  <label>CAP Rakamınız (Limit)</label>
+  <input type="text" id="capRakam" class="std-input readonly-input" value="700.000 ₺" readonly>
+</div>
+
+<div class="card settings-card no-print">
+  <label>Koçluk Aldın mı?</label>
+  <select id="kocluk" onchange="updateColors(); runAll();">
+    <option value="HAYIR">HAYIR</option>
+    <option value="EVET">EVET</option>
+  </select>
+  <small>Koçluk varsa ek komisyon uygulanır.</small>
+</div>
+
+<div class="card settings-card no-print">
+  <label>Satış Faturası Kesildi mi?</label>
+  <select id="fatura" onchange="updateColors(); runAll();">
+    <option value="HAYIR">HAYIR</option>
+    <option value="EVET">EVET</option>
+  </select>
+  <small>Fatura kesildiyse %20 KDV tahsil edilir.</small>
+</div>
+
+<div class="card result-card">
+  <div id="badge" style="font-size: 11px; font-weight: 900; margin-bottom: 10px; letter-spacing: 1px;"></div>
+  
+  <div class="result-row">
+    <div><span style="font-weight: bold;">Tahsil Edilen</span><small>Müşteriden aldığınız tutar.</small></div>
+    <span id="tahsil" class="result-val">0 ₺</span>
+  </div>
+
+  <div class="result-row">
+    <div><span style="font-weight: bold;">KW Ödeme</span><small>Banka yoluyla ödenecek tutar (Fatura almayı unutma).</small></div>
+    <span id="kw" class="result-val">0 ₺</span>
+  </div>
+
+  <div class="result-row">
+    <div><span style="font-weight: bold;">Koçluk Bedeli</span><small>Koça elden ödeme yapılacak.</small></div>
+    <span id="koclukOdeme" class="result-val">0 ₺</span>
+  </div>
+
+  <div class="net-box">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div><span>ELDE KALAN NET</span></div>
+      <span id="elde">0 ₺</span>
+    </div>
+  </div>
+
+  <button class="btn-print no-print" onclick="window.print()">🖨️ SONUCU YAZDIR / PDF YAP</button>
+</div>
+
+<div class="footer-credit">powered by winnerS</div>
+
+<script>
+const fmtStr = n => n.replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const parseNum = n => parseFloat(n.toString().replace(/\./g, "").replace("₺", "")) || 0;
+
+function updateColors() {
+  const normalIds = ['cap', 'fatura'];
+  normalIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el.value === 'EVET') { el.className = 'std-input bg-yes'; } 
+    else { el.className = 'std-input bg-no'; }
+  });
+
+  const capVal = document.getElementById('cap').value;
+  document.getElementById('capTebrik').style.display = (capVal === 'EVET') ? 'block' : 'none';
+
+  const koclukEl = document.getElementById('kocluk');
+  if (koclukEl.value === 'EVET') { koclukEl.className = 'std-input bg-no'; } 
+  else { koclukEl.className = 'std-input bg-yes'; }
+}
+
+function runAll(inputElement) {
+  const yil = document.getElementById("capYili").value;
+  const capInput = document.getElementById("capRakam");
+  const limit = (yil === "2025") ? 700000 : 1100000;
+  capInput.value = fmtStr(limit.toString()) + " ₺";
+
+  if (inputElement) {
+    let pos = inputElement.selectionStart;
+    let oldLen = inputElement.value.length;
+    inputElement.value = fmtStr(inputElement.value);
+    inputElement.setSelectionRange(pos + (inputElement.value.length - oldLen), pos + (inputElement.value.length - oldLen));
+  }
+
+  const capDurum = document.getElementById("cap").value;
+  const satisInput = document.getElementById("satis");
+  const uyari = document.getElementById("uyari");
+  let currentSatis = parseNum(satisInput.value);
+
+  if (capDurum === "HAYIR" && currentSatis > limit) {
+    satisInput.value = fmtStr(limit.toString());
+    currentSatis = limit;
+    uyari.innerText = "⚠️ Limit Aşıldı: " + fmtStr(limit.toString()) + " ₺ sınırı uygulandı.";
+  } else {
+    uyari.innerText = "";
+  }
+
+  const koclukVar = document.getElementById("kocluk").value === "EVET";
+  const faturaVar = document.getElementById("fatura").value === "EVET";
+  const badge = document.getElementById("badge");
+
+  let kw=0, kocluk=0, elde=0, tahsil=0;
+
+  if (capDurum === "HAYIR") {
+    kw = currentSatis * 0.444;
+    kocluk = koclukVar ? currentSatis * 0.10 : 0;
+    badge.innerText = "● " + yil + " CAP ÖNCESİ";
+    badge.className = "badge-pre-cap";
+  } else {
+    kw = currentSatis * 0.12;
+    kocluk = koclukVar ? currentSatis * 0.044 : 0;
+    badge.innerText = "● " + yil + " CAP SONRASI";
+    badge.className = "badge-post-cap";
+  }
+
+  tahsil = faturaVar ? currentSatis * 1.2 : currentSatis;
+  elde = (currentSatis - kw - kocluk) + (faturaVar ? currentSatis * 0.2 : 0);
+
+  const money = v => v.toLocaleString("tr-TR", {maximumFractionDigits: 0}) + " ₺";
+  document.getElementById("tahsil").innerText = money(tahsil);
+  document.getElementById("kw").innerText = money(kw);
+  document.getElementById("koclukOdeme").innerText = money(kocluk);
+  document.getElementById("elde").innerText = money(elde);
+}
+
+window.onload = () => {
+  updateColors();
+  runAll();
+};
+</script>
+</body>
+</html>
