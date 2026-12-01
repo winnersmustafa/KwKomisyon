@@ -59,6 +59,7 @@
 
   .std-input, select { width: 100%; padding: 12px; margin-top: 8px; border: 1.5px solid #d1d5db; border-radius: 8px; font-size: 15px; box-sizing: border-box; background: #fff; color: #111827; transition: all 0.3s ease; }
   select option { background: #fff; color: #111827; }
+  select.readonly-input { opacity: 1; }
   .readonly-input { background: rgba(255,255,255,0.5); color: #4b5563; cursor: not-allowed; border-style: dashed; font-weight: bold; }
 
   .bg-yes { background-color: #d1fae5 !important; color: #065f46 !important; border-color: #34d399 !important; font-weight: bold; }
@@ -234,12 +235,18 @@
 
 <!-- 4) KW kesintileri -->
 <div class="card settings-card no-print">
+  <label style="margin-top: 0;">Royalty</label>
+  <select id="royaltySec" class="std-input readonly-input" disabled aria-readonly="true">
+    <option>%12</option>
+  </select>
+  <small>Her durumda zorunludur, banka ile ödenir.</small>
+
   <label>Bölge Müdürlüğü Payı</label>
   <select id="bolgeOran" onchange="updateColors(); saveState(); runAll();">
     <option value="0.27">%27</option>
     <option value="0.324">%32,4</option>
   </select>
-  <small id="bolgeNot">Royalty (%12) her durumda zorunludur. Bölge payı işin durumuna göre %27 anlaşılabilir. CAP sonrasında bölge payı alınmaz.</small>
+  <small id="bolgeNot">Bölge payı işin durumuna göre %27 anlaşılabilir. CAP sonrasında bölge payı alınmaz.</small>
 </div>
 
 <!-- 5) Koçluk -->
@@ -441,7 +448,7 @@ function updateColors() {
   b.className = "std-input " + (capEvet || b.value === "0.27" ? "bg-yes" : "bg-no");
   $("bolgeNot").innerText = capEvet
     ? "CAP olduğunuz için bölge müdürlüğü payı alınmaz (%0). Sadece royalty (%12) ödenir."
-    : "Royalty (%12) her durumda zorunludur. Bölge payı işin durumuna göre %27 anlaşılabilir. CAP sonrasında bölge payı alınmaz.";
+    : "Bölge payı işin durumuna göre %27 anlaşılabilir. CAP sonrasında bölge payı alınmaz.";
 }
 
 /* ---------- katkı payı: 4 kişide CAP otomatik EVET ---------- */
