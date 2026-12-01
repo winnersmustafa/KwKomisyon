@@ -12,23 +12,22 @@
     --text-main: #1f2937;
     --text-muted: #6b7280;
     --bg: #f3f4f6;
-    --card-orange: #fff7ed;     
+    --card-orange: #fff7ed;
     --card-blue: #eff6ff;
-    --card-gold: #fefce8; 
-    --card-result: #4b5563;        
+    --card-gold: #fefce8;
+    --card-result: #4b5563;
   }
 
   body { font-family: 'Segoe UI', Tahoma, sans-serif; max-width: 550px; margin: 20px auto; padding: 15px; background: var(--bg); color: var(--text-main); }
-  
-  /* Üst İmza Stili */
+
   .header-credit { text-align: center; margin-bottom: 20px; font-size: 14px; color: var(--text-muted); font-style: italic; letter-spacing: 1px; font-weight: 500; opacity: 0.9; }
 
   .card { border-radius: 12px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.05); }
-  
+
   .property-card { background: var(--card-gold); border: 2px solid #fde047; text-align: center; }
   .property-card label { color: #854d0e; font-size: 16px; font-weight: 800; }
-  .property-card input { 
-    width: 90%; font-size: 32px; font-weight: 900; text-align: center; 
+  .property-card .big-input {
+    width: 90%; font-size: 32px; font-weight: 900; text-align: center;
     border: none; background: transparent; border-bottom: 3px solid #facc15; outline: none; color: #713f12;
     padding-right: 25px;
   }
@@ -38,10 +37,10 @@
   .result-card { background: var(--card-result); color: white; }
 
   .hero-card label { color: #9a3412; font-size: 18px; margin-bottom: 8px; font-weight: 800; }
-  
+
   .input-wrapper { position: relative; display: inline-block; width: 100%; }
-  .hero-card input { 
-    width: 90%; font-size: 38px; font-weight: 900; text-align: center; 
+  .hero-card .big-input {
+    width: 90%; font-size: 38px; font-weight: 900; text-align: center;
     border: none; background: transparent; border-bottom: 4px solid #fb923c; outline: none; color: #7c2d12;
     padding-right: 30px;
   }
@@ -52,7 +51,7 @@
   label { font-weight: bold; display: block; margin-top: 15px; font-size: 14.5px; }
   small { display: block; color: var(--text-muted); font-size: 12.5px; margin-top: 5px; line-height: 1.4; }
   .result-card small { color: #d1d5db; }
-  
+
   .std-input, select { width: 100%; padding: 12px; margin-top: 8px; border: 1.5px solid #d1d5db; border-radius: 8px; font-size: 15px; box-sizing: border-box; background: #fff; transition: all 0.3s ease; }
   .readonly-input { background: rgba(255,255,255,0.5); color: #4b5563; cursor: not-allowed; border-style: dashed; font-weight: bold; }
 
@@ -61,62 +60,102 @@
 
   #capTebrik { color: var(--success); font-weight: 700; font-size: 13px; margin-top: 8px; display: none; }
 
+  .row2 { display: flex; gap: 10px; text-align: left; }
+  .row2 > div { flex: 1; }
+
+  /* İşlem türü (Satış / Kiralama) */
+  .seg { display: flex; background: #fef9c3; border: 1.5px solid #facc15; border-radius: 10px; padding: 4px; margin-bottom: 6px; }
+  .seg button { flex: 1; border: none; background: transparent; padding: 10px; font-size: 15px; font-weight: 800; color: #854d0e; border-radius: 7px; cursor: pointer; }
+  .seg button.active { background: #facc15; color: #422006; }
+
   .result-row { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 15px; }
-  .result-val { font-weight: bold; font-size: 17px; }
-  
+  .result-val { font-weight: bold; font-size: 17px; white-space: nowrap; }
+
   .net-box { background: var(--success); color: white; padding: 20px; border-radius: 12px; margin-top: 20px; }
-  .net-box span:last-child { font-size: 28px; font-weight: 900; }
+  .net-main span:last-child { font-size: 28px; font-weight: 900; }
+  .net-sub { display: none; border-top: 1px solid rgba(255,255,255,0.35); margin-top: 12px; padding-top: 10px; font-size: 14px; }
+  .net-sub div { display: flex; justify-content: space-between; margin-top: 4px; }
+  .net-sub b { font-size: 16px; }
+
+  .split-info { display: none; background: rgba(255,255,255,0.1); border-radius: 8px; padding: 10px 12px; margin-top: 15px; font-size: 13px; line-height: 1.5; }
 
   .warning { color: var(--danger); font-size: 14px; font-weight: bold; margin-top: 10px; min-height: 20px; text-align: center; }
-  .btn-print { width: 100%; padding: 14px; background: #111827; color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 20px; }
+  .info { color: #9a3412; font-size: 13.5px; font-weight: 600; margin-top: 10px; text-align: center; }
+  .btn-row { display: flex; gap: 10px; margin-top: 20px; }
+  .btn-print { flex: 1; padding: 14px; background: #111827; color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 14px; }
+  .btn-copy { background: #16a34a; }
+  .btn-small { padding: 12px 16px; margin-top: 8px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; white-space: nowrap; }
 
   .badge-pre-cap { color: #60a5fa !important; }
   .badge-post-cap { color: #4ade80 !important; }
+  .badge-split { color: #fbbf24 !important; }
 
-  @media print { .no-print { display: none !important; } .card { box-shadow: none; border: 1px solid #ddd; } }
+  .print-only { display: none; }
+  .print-summary table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .print-summary td { padding: 6px 4px; border-bottom: 1px solid #e5e7eb; }
+  .print-summary td:last-child { text-align: right; font-weight: bold; }
+
+  @media print {
+    .no-print { display: none !important; }
+    .print-only { display: block !important; }
+    .card { box-shadow: none; border: 1px solid #ddd; }
+    body { margin: 0 auto; }
+  }
 </style>
 </head>
 <body>
 
 <div class="header-credit no-print">powered by winnerS</div>
 
+<!-- Yazdırma özeti (sadece PDF/çıktıda görünür) -->
+<div class="card print-only print-summary">
+  <div style="font-weight: 900; font-size: 18px; margin-bottom: 4px;">KW Komisyon Hesabı</div>
+  <div id="pTarih" style="color: #6b7280; font-size: 13px; margin-bottom: 10px;"></div>
+  <table id="pTablo"></table>
+</div>
+
+<!-- 1) Bedel kartı -->
 <div class="card property-card no-print">
-  <label for="evBedeli">Gayrimenkul Satış Bedeli</label>
-  <div class="input-wrapper prop-wrapper">
-    <input type="text" id="evBedeli" placeholder="0" oninput="calculateHizmet(this)">
+  <div class="seg" id="turSeg">
+    <button type="button" data-tur="satis" class="active" onclick="setTur('satis')">🏠 Satış</button>
+    <button type="button" data-tur="kira" onclick="setTur('kira')">🔑 Kiralama</button>
   </div>
-  <div style="display: flex; gap: 10px; text-align: left;">
-    <div style="flex: 1;">
+  <label for="evBedeli" id="bedelLabel">Gayrimenkul Satış Bedeli</label>
+  <div class="input-wrapper prop-wrapper">
+    <input type="text" inputmode="numeric" class="big-input" id="evBedeli" placeholder="0" oninput="fmtInput(this); calculateHizmet();">
+  </div>
+  <div class="row2">
+    <div>
       <label>İşlem Tarafı</label>
-      <select id="tarafSecimi" onchange="calculateHizmet()">
-        <option value="2">Tek Taraf (%2)</option>
-        <option value="4">İki Taraf (%4)</option>
-      </select>
+      <select id="tarafSecimi" onchange="onTarafChange()"></select>
+    </div>
+    <div id="ozelOranBox" style="display: none;">
+      <label>Özel Oran (%)</label>
+      <input type="text" inputmode="decimal" id="ozelOran" class="std-input" placeholder="ör. 1,5" oninput="calculateHizmet()">
     </div>
   </div>
 </div>
 
+<!-- 2) Hizmet bedeli -->
 <div class="card hero-card no-print">
   <label for="satis">KDV Hariç Hizmet Bedeli Tutarı</label>
   <div class="input-wrapper">
-    <input type="text" id="satis" placeholder="0" oninput="runAll(this)">
+    <input type="text" inputmode="numeric" class="big-input" id="satis" placeholder="0" oninput="fmtInput(this); runAll();">
   </div>
   <small style="color: #c2410c; font-weight: 600;">Eğer özel bir rakam varsa buraya elle yazabilirsiniz.</small>
   <div id="uyari" class="warning"></div>
 </div>
 
+<!-- 3) CAP -->
 <div class="card settings-card no-print">
-  <div style="display: flex; gap: 10px;">
-    <div style="flex: 1;">
+  <div class="row2">
+    <div>
       <label>CAP Yılınızı Seçiniz</label>
-      <select id="capYili" onchange="runAll()">
-        <option value="2025">2025</option>
-        <option value="2026">2026</option>
-      </select>
+      <select id="capYili" onchange="saveState(); runAll();"></select>
     </div>
-    <div style="flex: 1;">
+    <div>
       <label>CAP Oldunuz mu?</label>
-      <select id="cap" onchange="updateColors(); runAll();">
+      <select id="cap" onchange="updateColors(); saveState(); runAll();">
         <option value="HAYIR">HAYIR</option>
         <option value="EVET">EVET</option>
       </select>
@@ -124,30 +163,50 @@
     </div>
   </div>
   <label>CAP Rakamınız (Limit)</label>
-  <input type="text" id="capRakam" class="std-input readonly-input" value="700.000 ₺" readonly>
+  <input type="text" id="capRakam" class="std-input readonly-input" value="" readonly>
+
+  <div id="kalanBox">
+    <label>CAP'e Kalan Tutar <span style="font-weight: 500; color: var(--text-muted);">(isteğe bağlı)</span></label>
+    <input type="text" inputmode="numeric" id="capKalan" class="std-input" placeholder="" oninput="fmtInput(this); runAll();">
+    <small>Boş bırakırsanız yılın başında olduğunuz varsayılır. Bu işlemle CAP'i geçiyorsanız aşan kısım CAP sonrası oranla hesaplanır.</small>
+  </div>
 </div>
 
+<!-- 4) Koçluk -->
 <div class="card settings-card no-print">
   <label>Koçluk Aldın mı?</label>
-  <select id="kocluk" onchange="updateColors(); runAll();">
+  <select id="kocluk" onchange="updateColors(); saveState(); runAll();">
     <option value="HAYIR">HAYIR</option>
     <option value="EVET">EVET</option>
   </select>
   <small>Koçluk varsa ek komisyon uygulanır.</small>
 </div>
 
+<!-- 5) Fatura -->
 <div class="card settings-card no-print">
   <label>Satış Faturası Kesildi mi?</label>
-  <select id="fatura" onchange="updateColors(); runAll();">
+  <select id="fatura" onchange="updateColors(); saveState(); runAll();">
     <option value="HAYIR">HAYIR</option>
     <option value="EVET">EVET</option>
   </select>
   <small>Fatura kesildiyse %20 KDV tahsil edilir.</small>
 </div>
 
+<!-- 6) Ters hesap -->
+<div class="card settings-card no-print">
+  <label>Ters Hesap: Elime Net Ne Kalsın?</label>
+  <div style="display: flex; gap: 8px;">
+    <input type="text" inputmode="numeric" id="hedefNet" class="std-input" placeholder="KDV hariç net tutar ₺" oninput="fmtInput(this)">
+    <button type="button" class="btn-small" onclick="tersHesap()">Hesapla</button>
+  </div>
+  <small>Yukarıdaki CAP / koçluk seçimlerine göre gereken hizmet bedelini bulur ve hesaba yazar.</small>
+  <div id="tersSonuc" class="info"></div>
+</div>
+
+<!-- Sonuç -->
 <div class="card result-card">
   <div id="badge" style="font-size: 11px; font-weight: 900; margin-bottom: 10px; letter-spacing: 1px;"></div>
-  
+
   <div class="result-row">
     <div><span style="font-weight: bold;">Tahsil Edilen</span><small>Müşteriden aldığınız tutar.</small></div>
     <span id="tahsil" class="result-val">0 ₺</span>
@@ -163,111 +222,279 @@
     <span id="koclukOdeme" class="result-val">0 ₺</span>
   </div>
 
+  <div id="splitInfo" class="split-info"></div>
+
   <div class="net-box">
-    <div style="display: flex; justify-content: space-between; align-items: center;">
+    <div class="net-main" style="display: flex; justify-content: space-between; align-items: center;">
       <div><span>ELDE KALAN NET</span></div>
       <span id="elde">0 ₺</span>
     </div>
+    <div class="net-sub" id="netSub">
+      <div><span>Bunun ödenecek KDV'si</span><span id="kdvTutar">0 ₺</span></div>
+      <div><span>KDV hariç net kazanç</span><b id="netHaric">0 ₺</b></div>
+    </div>
   </div>
 
-  <button class="btn-print no-print" onclick="window.print()">🖨️ SONUCU YAZDIR / PDF YAP</button>
+  <div class="btn-row no-print">
+    <button class="btn-print btn-copy" onclick="kopyala()" id="btnKopya">📋 WHATSAPP İÇİN KOPYALA</button>
+    <button class="btn-print" onclick="window.print()">🖨️ YAZDIR / PDF</button>
+  </div>
 </div>
 
 <script>
-const fmtStr = n => n.replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-const parseNum = n => parseFloat(n.toString().replace(/\./g, "").replace("₺", "")) || 0;
+/* =====================================================================
+   AYARLAR — Oran veya CAP değişince sadece burası güncellenir.
+   ===================================================================== */
+const AYAR = {
+  capLimit: {            // Yıllık CAP limiti (KDV hariç hizmet bedeli cinsinden)
+    2025: 700000,
+    2026: 1100000,
+    // 2027: ???,        // Açıklanınca buraya ekle
+  },
+  capOncesi: { kw: 0.444, kocluk: 0.10 },   // KDV dahil oranlar
+  capSonrasi: { kw: 0.12, kocluk: 0.044 },
+  kdv: 0.20,
+  satisTaraf: [ { v: "2", t: "Tek Taraf (%2)" }, { v: "4", t: "İki Taraf (%4)" }, { v: "ozel", t: "Özel Oran…" } ],
+  kiraTaraf:  [ { v: "1", t: "Tek Taraf (1 Kira)" }, { v: "2", t: "İki Taraf (2 Kira)" } ],
+};
 
-function calculateHizmet(inputElement) {
-  if (inputElement) {
-    let pos = inputElement.selectionStart;
-    let oldLen = inputElement.value.length;
-    inputElement.value = fmtStr(inputElement.value);
-    inputElement.setSelectionRange(pos + (inputElement.value.length - oldLen), pos + (inputElement.value.length - oldLen));
-  }
+/* ---------- yardımcılar ---------- */
+const $ = id => document.getElementById(id);
+const fmt = s => String(s).replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const parseNum = s => parseFloat(String(s).replace(/\./g, "").replace(/[^\d]/g, "")) || 0;
+const parseDec = s => parseFloat(String(s).replace(",", ".").replace(/[^\d.]/g, "")) || 0;
+const money = v => Math.round(v).toLocaleString("tr-TR") + " ₺";
 
-  const evBedeli = parseNum(document.getElementById("evBedeli").value);
-  const oran = parseInt(document.getElementById("tarafSecimi").value);
-  const hizmetBedeli = evBedeli * (oran / 100);
-
-  const satisInput = document.getElementById("satis");
-  satisInput.value = fmtStr(Math.round(hizmetBedeli).toString());
-  
-  runAll(satisInput); 
+// Biçimlendirirken imleç yerini, imleçten önceki rakam sayısına göre korur.
+function fmtInput(el) {
+  const pos = el.selectionStart ?? el.value.length;
+  const digitsBefore = el.value.slice(0, pos).replace(/\D/g, "").length;
+  el.value = fmt(el.value);
+  let i = 0, c = 0;
+  while (i < el.value.length && c < digitsBefore) { if (/\d/.test(el.value[i])) c++; i++; }
+  try { el.setSelectionRange(i, i); } catch (e) {}
 }
 
+/* ---------- durum hatırlama (tarayıcıda) ---------- */
+const SAKLA = ["capYili", "cap", "kocluk", "fatura"];
+function saveState() {
+  try {
+    const s = { tur: currentTur };
+    SAKLA.forEach(id => s[id] = $(id).value);
+    s.taraf = $("tarafSecimi").value;
+    s.ozelOran = $("ozelOran").value;
+    localStorage.setItem("kwKomisyon", JSON.stringify(s));
+  } catch (e) {}
+}
+function loadState() {
+  try { return JSON.parse(localStorage.getItem("kwKomisyon")) || {}; } catch (e) { return {}; }
+}
+
+/* ---------- işlem türü ---------- */
+let currentTur = "satis";
+function fillTaraf(selected) {
+  const list = currentTur === "satis" ? AYAR.satisTaraf : AYAR.kiraTaraf;
+  $("tarafSecimi").innerHTML = list.map(o => `<option value="${o.v}">${o.t}</option>`).join("");
+  if (selected && list.some(o => o.v === selected)) $("tarafSecimi").value = selected;
+  $("ozelOranBox").style.display = $("tarafSecimi").value === "ozel" ? "block" : "none";
+}
+function setTur(tur, keepTaraf) {
+  currentTur = tur;
+  document.querySelectorAll("#turSeg button").forEach(b => b.classList.toggle("active", b.dataset.tur === tur));
+  $("bedelLabel").innerText = tur === "satis" ? "Gayrimenkul Satış Bedeli" : "Aylık Kira Bedeli";
+  fillTaraf(keepTaraf);
+  saveState();
+  calculateHizmet();
+}
+function onTarafChange() {
+  $("ozelOranBox").style.display = $("tarafSecimi").value === "ozel" ? "block" : "none";
+  saveState();
+  calculateHizmet();
+}
+
+/* ---------- bedelden hizmet bedeli ---------- */
+function calculateHizmet() {
+  const bedel = parseNum($("evBedeli").value);
+  // Bedel boşsa elle yazılmış hizmet bedeline dokunma.
+  if (bedel > 0) {
+    const t = $("tarafSecimi").value;
+    let hizmet;
+    if (currentTur === "kira") hizmet = bedel * parseInt(t);
+    else hizmet = bedel * ((t === "ozel" ? parseDec($("ozelOran").value) : parseFloat(t)) / 100);
+    $("satis").value = fmt(Math.round(hizmet));
+  }
+  if ($("tarafSecimi").value === "ozel") saveState();
+  runAll();
+}
+
+/* ---------- renkler ---------- */
 function updateColors() {
-  const normalIds = ['cap', 'fatura'];
-  normalIds.forEach(id => {
-    const el = document.getElementById(id);
-    if (el.value === 'EVET') { el.className = 'std-input bg-yes'; } 
-    else { el.className = 'std-input bg-no'; }
+  ["cap", "fatura"].forEach(id => {
+    const el = $(id);
+    el.className = el.value === "EVET" ? "std-input bg-yes" : "std-input bg-no";
   });
-
-  const capVal = document.getElementById('cap').value;
-  document.getElementById('capTebrik').style.display = (capVal === 'EVET') ? 'block' : 'none';
-
-  const koclukEl = document.getElementById('kocluk');
-  if (koclukEl.value === 'EVET') { koclukEl.className = 'std-input bg-no'; } 
-  else { koclukEl.className = 'std-input bg-yes'; }
+  $("capTebrik").style.display = $("cap").value === "EVET" ? "block" : "none";
+  $("kalanBox").style.display = $("cap").value === "EVET" ? "none" : "block";
+  const k = $("kocluk");
+  k.className = k.value === "EVET" ? "std-input bg-no" : "std-input bg-yes";
 }
 
-function runAll(inputElement) {
-  const yil = document.getElementById("capYili").value;
-  const capInput = document.getElementById("capRakam");
-  const limit = (yil === "2025") ? 700000 : 1100000;
-  capInput.value = fmtStr(limit.toString()) + " ₺";
+/* ---------- çekirdek hesap ---------- */
+function getLimit() { return AYAR.capLimit[$("capYili").value] || 0; }
+function getKalan() {
+  const limit = getLimit();
+  const raw = $("capKalan").value.trim();
+  return raw === "" ? limit : parseNum(raw);
+}
 
-  if (inputElement && inputElement.id === "satis") {
-    let pos = inputElement.selectionStart;
-    let oldLen = inputElement.value.length;
-    inputElement.value = fmtStr(inputElement.value);
-    inputElement.setSelectionRange(pos + (inputElement.value.length - oldLen), pos + (inputElement.value.length - oldLen));
-  }
+function hesapla(hizmet) {
+  const capVar = $("cap").value === "EVET";
+  const koclukVar = $("kocluk").value === "EVET";
+  const faturaVar = $("fatura").value === "EVET";
 
-  const capDurum = document.getElementById("cap").value;
-  const satisInput = document.getElementById("satis");
-  const uyari = document.getElementById("uyari");
-  let currentSatis = parseNum(satisInput.value);
+  const once = capVar ? 0 : Math.min(hizmet, getKalan());
+  const sonra = hizmet - once;
 
-  if (capDurum === "HAYIR" && currentSatis > limit) {
-    satisInput.value = fmtStr(limit.toString());
-    currentSatis = limit;
-    uyari.innerText = "⚠️ Limit Aşıldı: " + fmtStr(limit.toString()) + " ₺ sınırı uygulandı.";
-  } else {
+  const kw = once * AYAR.capOncesi.kw + sonra * AYAR.capSonrasi.kw;
+  const kocluk = koclukVar ? once * AYAR.capOncesi.kocluk + sonra * AYAR.capSonrasi.kocluk : 0;
+  const kdv = faturaVar ? hizmet * AYAR.kdv : 0;
+  const netHaric = hizmet - kw - kocluk;
+
+  return { hizmet, once, sonra, kw, kocluk, kdv, tahsil: hizmet + kdv, elde: netHaric + kdv, netHaric, faturaVar, koclukVar, capVar };
+}
+
+let sonHesap = null;
+function runAll() {
+  const yil = $("capYili").value;
+  const limit = getLimit();
+  $("capRakam").value = fmt(limit) + " ₺";
+  $("capKalan").placeholder = fmt(limit) + " ₺ (yılın başı)";
+
+  const hizmet = parseNum($("satis").value);
+  const r = hesapla(hizmet);
+  sonHesap = r;
+
+  // Uyarı + rozet
+  const uyari = $("uyari");
+  const badge = $("badge");
+  const split = $("splitInfo");
+  if (r.capVar) {
     uyari.innerText = "";
-  }
-
-  const koclukVar = document.getElementById("kocluk").value === "EVET";
-  const faturaVar = document.getElementById("fatura").value === "EVET";
-  const badge = document.getElementById("badge");
-
-  let kw=0, kocluk=0, elde=0, tahsil=0;
-
-  if (capDurum === "HAYIR") {
-    kw = currentSatis * 0.444;
-    kocluk = koclukVar ? currentSatis * 0.10 : 0;
-    badge.innerText = "● " + yil + " CAP ÖNCESİ";
-    badge.className = "badge-pre-cap";
-  } else {
-    kw = currentSatis * 0.12;
-    kocluk = koclukVar ? currentSatis * 0.044 : 0;
     badge.innerText = "● " + yil + " CAP SONRASI";
     badge.className = "badge-post-cap";
+    split.style.display = "none";
+  } else if (r.sonra > 0) {
+    uyari.innerText = "⚠️ CAP aşılıyor: " + money(r.sonra) + " CAP sonrası oranla hesaplandı.";
+    badge.innerText = "● " + yil + " CAP BU İŞLEMDE TAMAMLANIYOR";
+    badge.className = "badge-split";
+    split.style.display = "block";
+    split.innerHTML =
+      "CAP öncesi kısım: <b>" + money(r.once) + "</b> (KW %" + (AYAR.capOncesi.kw * 100).toFixed(1).replace(".", ",") + ")<br>" +
+      "CAP sonrası kısım: <b>" + money(r.sonra) + "</b> (KW %" + (AYAR.capSonrasi.kw * 100).toFixed(0) + ")";
+  } else {
+    uyari.innerText = "";
+    badge.innerText = "● " + yil + " CAP ÖNCESİ";
+    badge.className = "badge-pre-cap";
+    split.style.display = "none";
   }
 
-  tahsil = faturaVar ? currentSatis * 1.2 : currentSatis;
-  elde = (currentSatis - kw - kocluk) + (faturaVar ? currentSatis * 0.2 : 0);
+  $("tahsil").innerText = money(r.tahsil);
+  $("kw").innerText = money(r.kw);
+  $("koclukOdeme").innerText = money(r.kocluk);
+  $("elde").innerText = money(r.elde);
+  $("netSub").style.display = r.faturaVar ? "block" : "none";
+  $("kdvTutar").innerText = money(r.kdv);
+  $("netHaric").innerText = money(r.netHaric);
 
-  const money = v => v.toLocaleString("tr-TR", {maximumFractionDigits: 0}) + " ₺";
-  document.getElementById("tahsil").innerText = money(tahsil);
-  document.getElementById("kw").innerText = money(kw);
-  document.getElementById("koclukOdeme").innerText = money(kocluk);
-  document.getElementById("elde").innerText = money(elde);
+  doldurOzet();
 }
 
-window.onload = () => {
-  updateColors();
+/* ---------- ters hesap ---------- */
+function tersHesap() {
+  const hedef = parseNum($("hedefNet").value);
+  const out = $("tersSonuc");
+  if (!hedef) { out.innerText = "Önce hedef net tutarı yazın."; return; }
+  // net, hizmet bedeline göre artan parçalı doğrusal: ikili arama yeterli.
+  let lo = 0, hi = hedef * 20;
+  for (let i = 0; i < 80; i++) {
+    const mid = (lo + hi) / 2;
+    if (hesapla(mid).netHaric < hedef) lo = mid; else hi = mid;
+  }
+  const hizmet = Math.ceil(hi);
+  $("satis").value = fmt(hizmet);
+
+  let ek = "";
+  const t = $("tarafSecimi").value;
+  if (currentTur === "satis") {
+    const oran = t === "ozel" ? parseDec($("ozelOran").value) : parseFloat(t);
+    if (oran > 0) ek = " · Seçili oranla (%" + String(oran).replace(".", ",") + ") gereken satış bedeli ≈ " + money(hizmet / (oran / 100));
+  } else {
+    ek = " · Gereken aylık kira ≈ " + money(hizmet / parseInt(t));
+  }
+  $("evBedeli").value = "";
+  out.innerText = "Gereken hizmet bedeli: " + money(hizmet) + ek;
   runAll();
+  $("satis").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+/* ---------- özet metni (kopyala + yazdır) ---------- */
+function ozetSatirlari() {
+  const r = sonHesap;
+  const bedel = parseNum($("evBedeli").value);
+  const tarafTxt = $("tarafSecimi").selectedOptions[0]?.text.replace("…", "") || "";
+  const s = [];
+  s.push(["İşlem", currentTur === "satis" ? "Satış" : "Kiralama"]);
+  if (bedel) s.push([currentTur === "satis" ? "Satış bedeli" : "Aylık kira", money(bedel)]);
+  s.push(["Taraf", $("tarafSecimi").value === "ozel" ? "Özel (%" + $("ozelOran").value + ")" : tarafTxt]);
+  s.push(["Hizmet bedeli (KDV hariç)", money(r.hizmet)]);
+  s.push(["CAP", $("capYili").value + " · " + (r.capVar ? "CAP sonrası" : (r.sonra > 0 ? "Bu işlemde tamamlanıyor" : "CAP öncesi"))]);
+  s.push(["Koçluk", r.koclukVar ? "Var" : "Yok"]);
+  s.push(["Fatura", r.faturaVar ? "Kesildi (%20 KDV)" : "Kesilmedi"]);
+  s.push(["Tahsil edilen", money(r.tahsil)]);
+  s.push(["KW ödeme", money(r.kw)]);
+  if (r.koclukVar) s.push(["Koçluk bedeli", money(r.kocluk)]);
+  s.push(["Elde kalan", money(r.elde)]);
+  if (r.faturaVar) { s.push(["  Ödenecek KDV", money(r.kdv)]); s.push(["  KDV hariç net", money(r.netHaric)]); }
+  return s;
+}
+function tarihStr() {
+  return new Date().toLocaleString("tr-TR", { day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+function doldurOzet() {
+  $("pTarih").innerText = tarihStr();
+  $("pTablo").innerHTML = ozetSatirlari().map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("");
+}
+function kopyala() {
+  const metin = "*KW Komisyon Hesabı* (" + tarihStr() + ")\n" +
+    ozetSatirlari().map(([a, b]) => a.trim() === a ? `${a}: *${b}*` : `   ${a.trim()}: ${b}`).join("\n");
+  const btn = $("btnKopya");
+  const ok = () => { btn.innerText = "✅ KOPYALANDI"; setTimeout(() => btn.innerText = "📋 WHATSAPP İÇİN KOPYALA", 1800); };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(metin).then(ok, () => eskiKopya(metin) && ok());
+  } else if (eskiKopya(metin)) ok();
+}
+function eskiKopya(t) {
+  const ta = document.createElement("textarea");
+  ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+  ta.remove(); return ok;
+}
+
+/* ---------- açılış ---------- */
+window.onload = () => {
+  const yillar = Object.keys(AYAR.capLimit).sort();
+  $("capYili").innerHTML = yillar.map(y => `<option value="${y}">${y}</option>`).join("");
+  const buYil = String(new Date().getFullYear());
+  $("capYili").value = yillar.includes(buYil) ? buYil : yillar[yillar.length - 1];
+
+  const s = loadState();
+  ["cap", "kocluk", "fatura"].forEach(id => { if (s[id]) $(id).value = s[id]; });
+  if (s.capYili && yillar.includes(s.capYili)) $("capYili").value = s.capYili;
+  if (s.ozelOran) $("ozelOran").value = s.ozelOran;
+
+  updateColors();
+  setTur(s.tur === "kira" ? "kira" : "satis", s.taraf);
 };
 </script>
 </body>
