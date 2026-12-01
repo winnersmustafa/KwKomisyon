@@ -216,7 +216,7 @@
   <input type="text" id="capRakam" class="std-input readonly-input" value="" readonly>
 
   <label>Sıfırlayan CAP Kişi Sayınız</label>
-  <select id="katki" onchange="saveState(); updateColors(); runAll();">
+  <select id="katki" onchange="katkiDegisti(); saveState(); runAll();">
     <option value="0">Yok</option>
     <option value="1">1 kişi (−%25)</option>
     <option value="2">2 kişi (−%50)</option>
@@ -361,6 +361,8 @@ function saveState() {
   try {
     const s = { tur: currentTur };
     SAKLA.forEach(id => s[id] = $(id).value);
+    if (s.bolgeOran === "0") s.bolgeOran = bolgeOnceki;
+    if ($("cap").disabled) s.cap = capOnceki;
     s.taraf = $("tarafSecimi").value;
     s.ozelOran = $("ozelOran").value;
     localStorage.setItem("kwKomisyon", JSON.stringify(s));
@@ -424,12 +426,38 @@ function updateColors() {
   if (capEvet && k.value === "10") k.value = "4.4";
   k.className = "std-input " + (k.value === "0" ? "bg-yes" : (k.value === "4.4" ? "bg-mid" : "bg-no"));
   // CAP EVET iken bölge payı alınmaz: seçim kilitlenir.
+  // CAP'te bölge payı %0'a kilitlenir; %0 seçeneği sadece kilitliyken listede bulunur.
   const b = $("bolgeOran");
+  let sifir = b.querySelector('option[value="0"]');
+  if (capEvet) {
+    if (!sifir) { sifir = new Option("%0", "0"); b.add(sifir); }
+    if (b.value !== "0") bolgeOnceki = b.value;
+    b.value = "0";
+  } else if (sifir) {
+    sifir.remove();
+    b.value = bolgeOnceki;
+  }
   b.disabled = capEvet;
-  b.className = "std-input " + (capEvet ? "readonly-input" : (b.value === "0.27" ? "bg-yes" : "bg-no"));
+  b.className = "std-input " + (capEvet || b.value === "0.27" ? "bg-yes" : "bg-no");
   $("bolgeNot").innerText = capEvet
     ? "CAP olduğunuz için bölge müdürlüğü payı alınmaz (%0). Sadece royalty (%12) ödenir."
     : "Royalty (%12) her durumda zorunludur. Bölge payı işin durumuna göre %27 anlaşılabilir. CAP sonrasında bölge payı alınmaz.";
+}
+
+/* ---------- katkı payı: 4 kişide CAP otomatik EVET ---------- */
+let bolgeOnceki = "0.27";
+let capOnceki = "HAYIR";
+function katkiDegisti() {
+  const cap = $("cap");
+  if ($("katki").value === "4") {
+    if (!cap.disabled) capOnceki = cap.value;
+    cap.value = "EVET";
+    cap.disabled = true;
+  } else if (cap.disabled) {
+    cap.disabled = false;
+    cap.value = capOnceki;
+  }
+  updateColors();
 }
 
 /* ---------- çekirdek hesap ---------- */
@@ -630,8 +658,9 @@ window.onload = () => {
   });
   if (s.capYili && yillar.includes(s.capYili)) $("capYili").value = s.capYili;
   if (s.ozelOran) $("ozelOran").value = s.ozelOran;
+  bolgeOnceki = $("bolgeOran").value;
 
-  updateColors();
+  katkiDegisti();
   setTur(s.tur === "kira" ? "kira" : "satis", s.taraf);
 };
 </script>
