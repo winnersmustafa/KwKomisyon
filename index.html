@@ -76,7 +76,7 @@
   .seg button.active { background: #facc15; color: #422006; }
 
   .result-card, .result-card span { color: #fff; }
-  .breakdown { font-size: 12.5px; color: #e5e7eb; margin-top: 6px; line-height: 1.6; }
+  .breakdown { font-size: 13px; color: #e5e7eb; margin-top: 8px; line-height: 1.7; background: rgba(255,255,255,0.06); border-radius: 8px; padding: 8px 12px; }
   .breakdown div { display: flex; justify-content: space-between; gap: 8px; }
   .breakdown span:last-child { white-space: nowrap; }
   .result-row { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 15px; }
@@ -215,6 +215,16 @@
   <label>CAP Rakamınız (Limit)</label>
   <input type="text" id="capRakam" class="std-input readonly-input" value="" readonly>
 
+  <label>Katkı Payından Geçen Dönem CAP Olan Kişi Sayısı</label>
+  <select id="katki" onchange="saveState(); updateColors(); runAll();">
+    <option value="0">Yok</option>
+    <option value="1">1 kişi (−%25)</option>
+    <option value="2">2 kişi (−%50)</option>
+    <option value="3">3 kişi (−%75)</option>
+    <option value="4">4 kişi (−%100)</option>
+  </select>
+  <small>Davet ettiğiniz her kişinin geçen dönem CAP olması CAP rakamınızı %25 düşürür; 4 kişide CAP rakamı sıfırlanır.</small>
+
   <div id="kalanBox">
     <label>CAP'e Kalan Tutar <span style="font-weight: 500; color: var(--text-muted);">(isteğe bağlı)</span></label>
     <input type="text" inputmode="numeric" id="capKalan" class="std-input" placeholder="" oninput="fmtInput(this); runAll();">
@@ -275,17 +285,17 @@
 
   <div class="result-row">
     <div style="flex: 1;"><span style="font-weight: bold;">KW Ödeme</span><small id="kwNot">Banka yoluyla ödenecek tutar (Fatura almayı unutma).</small>
-      <div class="breakdown">
-        <div><span>Royalty (%12)</span><span id="royalty">0 ₺</span></div>
-        <div><span id="bolgeLbl">Bölge payı (%32,4)</span><span id="bolge">0 ₺</span></div>
-        <div id="bolge2Row" style="display: none;"><span id="bolge2Lbl"></span><span>0 ₺</span></div>
-      </div>
     </div>
     <span id="kw" class="result-val" style="margin-left: 12px;">0 ₺</span>
   </div>
+  <div class="breakdown">
+        <div><span>Royalty (%12) · Sadece banka</span><span id="royalty">0 ₺</span></div>
+        <div><span id="bolgeLbl">Bölge payı (%32,4)</span><span id="bolge">0 ₺</span></div>
+        <div id="bolge2Row" style="display: none;"><span id="bolge2Lbl"></span><span>0 ₺</span></div>
+      </div>
 
   <div class="result-row">
-    <div><span style="font-weight: bold;">Koçluk Bedeli</span><small>Koça elden ödeme yapılacak.</small></div>
+    <div><span style="font-weight: bold;">Koçluk Bedeli · Elden</span><small>Koça elden ödeme yapılacak.</small></div>
     <span id="koclukOdeme" class="result-val">0 ₺</span>
   </div>
 
@@ -320,6 +330,7 @@ const AYAR = {
   },
   royalty: 0.12,                  // Her durumda, hizmet bedelinin tamamı
   bolgePayi: [0.324, 0.27],       // Sadece CAP öncesi kısım (seçim listesi koddaki <select>'te)
+  katkiIndirim: 0.25,             // Katkı payından CAP olan her kişi için CAP rakamı indirimi
   koclukCap: 0.044,               // CAP olan danışman için sabit koçluk oranı (seçenekler koddaki <select>'te)
   kdv: 0.20,
   satisTaraf: [ { v: "2", t: "Tek Taraf (%2)" }, { v: "4", t: "İki Taraf (%4)" }, { v: "ozel", t: "Özel Oran…" } ],
@@ -345,7 +356,7 @@ function fmtInput(el) {
 }
 
 /* ---------- durum hatırlama (tarayıcıda) ---------- */
-const SAKLA = ["capYili", "cap", "kocluk", "fatura", "bolgeOran"];
+const SAKLA = ["capYili", "cap", "kocluk", "fatura", "bolgeOran", "katki"];
 function saveState() {
   try {
     const s = { tur: currentTur };
@@ -405,10 +416,10 @@ function updateColors() {
     el.className = el.value === "EVET" ? "std-input bg-yes" : "std-input bg-no";
   });
   $("capTebrik").style.display = $("cap").value === "EVET" ? "block" : "none";
-  $("kalanBox").style.display = $("cap").value === "EVET" ? "none" : "block";
   const k = $("kocluk");
   // CAP EVET iken %10 seçilemez, %4,4'e kilitlenir.
-  const capEvet = $("cap").value === "EVET";
+  const capEvet = capEtkin();
+  $("kalanBox").style.display = capEvet ? "none" : "block";
   k.querySelector('option[value="10"]').disabled = capEvet;
   if (capEvet && k.value === "10") k.value = "4.4";
   k.className = "std-input " + (k.value === "0" ? "bg-yes" : (k.value === "4.4" ? "bg-mid" : "bg-no"));
@@ -422,15 +433,21 @@ function updateColors() {
 }
 
 /* ---------- çekirdek hesap ---------- */
-function getLimit() { return AYAR.capLimit[$("capYili").value] || 0; }
+function getAnaLimit() { return AYAR.capLimit[$("capYili").value] || 0; }
+function getLimit() {
+  const n = parseInt($("katki").value) || 0;
+  return Math.max(0, Math.round(getAnaLimit() * (1 - AYAR.katkiIndirim * n)));
+}
+// CAP EVET seçili ya da katkı payıyla CAP rakamı sıfırlanmışsa CAP sonrası sayılır.
+function capEtkin() { return $("cap").value === "EVET" || getLimit() === 0; }
 function getKalan() {
   const limit = getLimit();
   const raw = $("capKalan").value.trim();
-  return raw === "" ? limit : parseNum(raw);
+  return raw === "" ? limit : Math.min(parseNum(raw), limit);
 }
 
 function hesapla(hizmet) {
-  const capVar = $("cap").value === "EVET";
+  const capVar = capEtkin();
   const faturaVar = $("fatura").value === "EVET";
   const kocSecim = parseFloat($("kocluk").value) / 100 || 0;
   const koclukVar = kocSecim > 0;
@@ -455,7 +472,8 @@ let sonHesap = null;
 function runAll() {
   const yil = $("capYili").value;
   const limit = getLimit();
-  $("capRakam").value = fmt(limit) + " ₺";
+  const n = parseInt($("katki").value) || 0;
+  $("capRakam").value = fmt(limit) + " ₺" + (n ? "  (" + fmt(getAnaLimit()) + " ₺ − katkı payı %" + (n * 25) + ")" : "");
   $("capKalan").placeholder = fmt(limit) + " ₺ (dönem başı)";
 
   const hizmet = parseNum($("satis").value);
@@ -491,9 +509,10 @@ function runAll() {
   $("royalty").innerText = money(r.royalty);
   $("bolge").innerText = money(r.bolge);
   const parcali = !r.capVar && r.sonra > 0;
+  const odeme = r.bolgeOran === 0.27 ? " · Elden" : " · Sadece banka";
   if (r.capVar) $("bolgeLbl").innerText = "Bölge payı (CAP sonrası %0)";
-  else if (parcali) $("bolgeLbl").innerText = "Bölge payı (" + pct(r.bolgeOran) + " × " + money(r.once) + ")";
-  else $("bolgeLbl").innerText = "Bölge payı (" + pct(r.bolgeOran) + ")";
+  else if (parcali) $("bolgeLbl").innerText = "Bölge payı (" + pct(r.bolgeOran) + " × " + money(r.once) + ")" + odeme;
+  else $("bolgeLbl").innerText = "Bölge payı (" + pct(r.bolgeOran) + ")" + odeme;
   $("bolge2Row").style.display = parcali ? "flex" : "none";
   $("bolge2Lbl").innerText = "Bölge payı (%0 × " + money(r.sonra) + ")";
   // %27 bölge payı elden, royalty (ve %32,4 bölge payı) bankadan ödenir.
@@ -550,6 +569,8 @@ function ozetSatirlari() {
   s.push(["Taraf", $("tarafSecimi").value === "ozel" ? (currentTur === "kira" ? "Kiranın %" : "Özel %") + $("ozelOran").value : tarafTxt]);
   s.push(["Hizmet bedeli (KDV hariç)", money(r.hizmet)]);
   s.push(["CAP", $("capYili").value + " · " + (r.capVar ? "CAP sonrası" : (r.sonra > 0 ? "Bu işlemde tamamlanıyor" : "CAP öncesi"))]);
+  const kn = parseInt($("katki").value) || 0;
+  if (kn) s.push(["CAP rakamı", money(getLimit()) + " (katkı payı " + kn + " kişi)"]);
   s.push(["Bölge payı", r.capVar ? "%0 (CAP sonrası)" : (r.sonra > 0 ? pct(r.bolgeOran) + " × " + money(r.once) + ", %0 × " + money(r.sonra) : pct(r.bolgeOran))]);
   s.push(["Koçluk", r.koclukVar ? pct(r.kocOran) : "Yok"]);
   s.push(["Fatura", r.faturaVar ? "Kesildi (%20 KDV)" : "Kesilmedi"]);
@@ -609,7 +630,7 @@ window.onload = () => {
   $("capYili").value = yillar.includes(buYil) ? buYil : yillar[yillar.length - 1];
 
   const s = loadState();
-  ["cap", "kocluk", "fatura", "bolgeOran"].forEach(id => {
+  ["cap", "kocluk", "fatura", "bolgeOran", "katki"].forEach(id => {
     if (s[id] && [...$(id).options].some(o => o.value === s[id])) $(id).value = s[id];
   });
   if (s.capYili && yillar.includes(s.capYili)) $("capYili").value = s.capYili;
