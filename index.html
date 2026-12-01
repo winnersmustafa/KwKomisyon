@@ -215,7 +215,7 @@
   <label>CAP Rakamınız (Limit)</label>
   <input type="text" id="capRakam" class="std-input readonly-input" value="" readonly>
 
-  <label>Katkı Payından Geçen Dönem CAP Olan Kişi Sayısı</label>
+  <label>Sıfırlayan CAP Kişi Sayınız</label>
   <select id="katki" onchange="saveState(); updateColors(); runAll();">
     <option value="0">Yok</option>
     <option value="1">1 kişi (−%25)</option>
@@ -284,18 +284,18 @@
   </div>
 
   <div class="result-row">
-    <div style="flex: 1;"><span style="font-weight: bold;">KW Ödeme</span><small id="kwNot">Banka yoluyla ödenecek tutar (Fatura almayı unutma).</small>
+    <div style="flex: 1;"><span style="font-weight: bold;">KW Ödeme</span>
     </div>
     <span id="kw" class="result-val" style="margin-left: 12px;">0 ₺</span>
   </div>
   <div class="breakdown">
-        <div><span>Royalty (%12) · Sadece banka</span><span id="royalty">0 ₺</span></div>
+        <div><span>Royalty (%12) · Banka</span><span id="royalty">0 ₺</span></div>
         <div><span id="bolgeLbl">Bölge payı (%32,4)</span><span id="bolge">0 ₺</span></div>
         <div id="bolge2Row" style="display: none;"><span id="bolge2Lbl"></span><span>0 ₺</span></div>
       </div>
 
   <div class="result-row">
-    <div><span style="font-weight: bold;">Koçluk Bedeli · Elden</span><small>Koça elden ödeme yapılacak.</small></div>
+    <div><span style="font-weight: bold;">Koçluk Bedeli · Elden</span></div>
     <span id="koclukOdeme" class="result-val">0 ₺</span>
   </div>
 
@@ -509,17 +509,12 @@ function runAll() {
   $("royalty").innerText = money(r.royalty);
   $("bolge").innerText = money(r.bolge);
   const parcali = !r.capVar && r.sonra > 0;
-  const odeme = r.bolgeOran === 0.27 ? " · Elden" : " · Sadece banka";
+  const odeme = r.bolgeOran === 0.27 ? " · Elden" : " · Banka";
   if (r.capVar) $("bolgeLbl").innerText = "Bölge payı (CAP sonrası %0)";
   else if (parcali) $("bolgeLbl").innerText = "Bölge payı (" + pct(r.bolgeOran) + " × " + money(r.once) + ")" + odeme;
   else $("bolgeLbl").innerText = "Bölge payı (" + pct(r.bolgeOran) + ")" + odeme;
   $("bolge2Row").style.display = parcali ? "flex" : "none";
   $("bolge2Lbl").innerText = "Bölge payı (%0 × " + money(r.sonra) + ")";
-  // %27 bölge payı elden, royalty (ve %32,4 bölge payı) bankadan ödenir.
-  const bolgeElden = r.bolge > 0 && r.bolgeOran === 0.27;
-  $("kwNot").innerHTML = bolgeElden
-    ? "Royalty <b>" + money(r.royalty) + "</b> banka yoluyla (fatura almayı unutma), bölge payı <b>" + money(r.bolge) + "</b> elden ödenir."
-    : "Banka yoluyla ödenecek tutar (Fatura almayı unutma).";
   $("koclukOdeme").innerText = money(r.kocluk);
   $("elde").innerText = money(r.elde);
   $("netSub").style.display = r.faturaVar ? "block" : "none";
