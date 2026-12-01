@@ -76,12 +76,14 @@
 
   .result-card, .result-card span { color: #fff; }
   .breakdown { font-size: 12.5px; color: #e5e7eb; margin-top: 6px; line-height: 1.6; }
-  .breakdown div { display: flex; justify-content: space-between; }
+  .breakdown div { display: flex; justify-content: space-between; gap: 8px; }
+  .breakdown span:last-child { white-space: nowrap; }
   .result-row { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 15px; }
   .result-val { font-weight: bold; font-size: 17px; white-space: nowrap; }
 
   .net-box { background: var(--success); color: white; padding: 20px; border-radius: 12px; margin-top: 20px; }
-  .net-main span:last-child { font-size: 28px; font-weight: 900; }
+  .net-main > span { font-size: clamp(22px, 7vw, 28px); font-weight: 900; white-space: nowrap; margin-left: 10px; }
+  .net-main > div { font-weight: 800; font-size: 16px; }
   .net-sub { display: none; border-top: 1px solid rgba(255,255,255,0.35); margin-top: 12px; padding-top: 10px; font-size: 14px; }
   .net-sub div { display: flex; justify-content: space-between; margin-top: 4px; }
   .net-sub b { font-size: 16px; }
@@ -104,7 +106,41 @@
   .print-summary td { padding: 6px 4px; border-bottom: 1px solid #e5e7eb; }
   .print-summary td:last-child { text-align: right; font-weight: bold; }
 
+  /* Tema butonu */
+  .topbar { position: relative; }
+  .tema-btn { position: absolute; right: 0; top: -6px; width: 44px; height: 32px; border-radius: 16px; border: 1.5px solid #d1d5db; background: #fff; font-size: 16px; cursor: pointer; }
+
+  /* ---------- KOYU MOD ---------- */
+  body.dark { background: #0f172a; color: #e5e7eb; }
+  body.dark .header-credit { color: #94a3b8; }
+  body.dark .tema-btn { background: #1e293b; border-color: #475569; }
+  body.dark small { color: #94a3b8; }
+  body.dark .card { border-color: rgba(255,255,255,0.06); box-shadow: none; }
+  body.dark .property-card { background: #2a2410; border-color: #a16207; }
+  body.dark .property-card label { color: #fde68a !important; }
+  body.dark .property-card .big-input { color: #fef3c7; border-bottom-color: #ca8a04; }
+  body.dark .prop-wrapper::after { color: #fef3c7; }
+  body.dark .seg { background: #3a3112; border-color: #a16207; }
+  body.dark .seg button { color: #fde68a; }
+  body.dark .seg button.active { background: #ca8a04; color: #1c1917; }
+  body.dark .hero-card { background: #2b1a10; border-color: #c2410c; }
+  body.dark .hero-card label { color: #fdba74 !important; }
+  body.dark .hero-card .big-input { color: #ffedd5; border-bottom-color: #ea580c; }
+  body.dark .hero-card small { color: #fb923c !important; }
+  body.dark .input-wrapper::after { color: #ffedd5; }
+  body.dark .settings-card { background: #1e293b; border-color: #334155; }
+  body.dark .settings-card label { color: #bfdbfe !important; }
+  body.dark .std-input, body.dark select, body.dark select option { background: #0f172a; color: #e5e7eb; border-color: #475569; }
+  body.dark .readonly-input { background: rgba(255,255,255,0.04); color: #cbd5e1; }
+  body.dark .bg-yes { background-color: #064e3b !important; color: #a7f3d0 !important; border-color: #10b981 !important; }
+  body.dark .bg-no { background-color: #7f1d1d !important; color: #fecaca !important; border-color: #ef4444 !important; }
+  body.dark .result-card { background: #1f2937; }
+  body.dark .warning { color: #f87171; }
+  body.dark .info { color: #fdba74; }
+  body.dark .btn-print:not(.btn-copy) { background: #020617; }
+
   @media print {
+    body.dark { background: #fff; color: #1f2937; }
     .no-print { display: none !important; }
     .print-only { display: block !important; }
     .card { box-shadow: none; border: 1px solid #ddd; }
@@ -114,7 +150,10 @@
 </head>
 <body>
 
-<div class="header-credit no-print">powered by winnerS</div>
+<div class="topbar no-print">
+  <div class="header-credit">powered by winnerS</div>
+  <button type="button" class="tema-btn" id="temaBtn" onclick="temaDegistir()" title="Koyu / açık mod">🌙</button>
+</div>
 
 <!-- Yazdırma özeti (sadece PDF/çıktıda görünür) -->
 <div class="card print-only print-summary">
@@ -188,7 +227,7 @@
     <option value="0.324">%32,4</option>
     <option value="0.27">%27</option>
   </select>
-  <small>Royalty (%12) her durumda zorunludur. Bölge payı işin durumuna göre %27 anlaşılabilir. CAP sonrasında bölge payı alınmaz.</small>
+  <small id="bolgeNot">Royalty (%12) her durumda zorunludur. Bölge payı işin durumuna göre %27 anlaşılabilir. CAP sonrasında bölge payı alınmaz.</small>
 </div>
 
 <!-- 5) Koçluk -->
@@ -237,6 +276,7 @@
       <div class="breakdown">
         <div><span>Royalty (%12)</span><span id="royalty">0 ₺</span></div>
         <div><span id="bolgeLbl">Bölge payı (%32,4)</span><span id="bolge">0 ₺</span></div>
+        <div id="bolge2Row" style="display: none;"><span id="bolge2Lbl"></span><span>0 ₺</span></div>
       </div>
     </div>
     <span id="kw" class="result-val" style="margin-left: 12px;">0 ₺</span>
@@ -370,7 +410,13 @@ function updateColors() {
   k.querySelector('option[value="10"]').disabled = capEvet;
   if (capEvet && k.value === "10") k.value = "4.4";
   k.className = k.value === "0" ? "std-input bg-yes" : "std-input bg-no";
-  $("bolgeOran").className = "std-input " + ($("bolgeOran").value === "0.27" ? "bg-yes" : "bg-no");
+  // CAP EVET iken bölge payı alınmaz: seçim kilitlenir.
+  const b = $("bolgeOran");
+  b.disabled = capEvet;
+  b.className = "std-input " + (capEvet ? "readonly-input" : (b.value === "0.27" ? "bg-yes" : "bg-no"));
+  $("bolgeNot").innerText = capEvet
+    ? "CAP olduğunuz için bölge müdürlüğü payı alınmaz (%0). Sadece royalty (%12) ödenir."
+    : "Royalty (%12) her durumda zorunludur. Bölge payı işin durumuna göre %27 anlaşılabilir. CAP sonrasında bölge payı alınmaz.";
 }
 
 /* ---------- çekirdek hesap ---------- */
@@ -429,8 +475,8 @@ function runAll() {
     badge.className = "badge-split";
     split.style.display = "block";
     split.innerHTML =
-      "CAP öncesi kısım: <b>" + money(r.once) + "</b> (royalty + bölge payı)<br>" +
-      "CAP sonrası kısım: <b>" + money(r.sonra) + "</b> (sadece royalty)";
+      "CAP öncesi kısım: <b>" + money(r.once) + "</b> → royalty %12 + bölge " + pct(r.bolgeOran) + "<br>" +
+      "CAP sonrası kısım: <b>" + money(r.sonra) + "</b> → royalty %12 + bölge %0";
   } else {
     uyari.innerText = "";
     badge.innerText = "● " + yil + " CAP ÖNCESİ";
@@ -442,7 +488,12 @@ function runAll() {
   $("kw").innerText = money(r.kw);
   $("royalty").innerText = money(r.royalty);
   $("bolge").innerText = money(r.bolge);
-  $("bolgeLbl").innerText = "Bölge payı (" + pct(r.bolgeOran) + ")";
+  const parcali = !r.capVar && r.sonra > 0;
+  if (r.capVar) $("bolgeLbl").innerText = "Bölge payı (CAP sonrası %0)";
+  else if (parcali) $("bolgeLbl").innerText = "Bölge payı (" + pct(r.bolgeOran) + " × " + money(r.once) + ")";
+  else $("bolgeLbl").innerText = "Bölge payı (" + pct(r.bolgeOran) + ")";
+  $("bolge2Row").style.display = parcali ? "flex" : "none";
+  $("bolge2Lbl").innerText = "Bölge payı (%0 × " + money(r.sonra) + ")";
   $("koclukOdeme").innerText = money(r.kocluk);
   $("elde").innerText = money(r.elde);
   $("netSub").style.display = r.faturaVar ? "block" : "none";
@@ -492,7 +543,7 @@ function ozetSatirlari() {
   s.push(["Taraf", $("tarafSecimi").value === "ozel" ? (currentTur === "kira" ? "Kiranın %" : "Özel %") + $("ozelOran").value : tarafTxt]);
   s.push(["Hizmet bedeli (KDV hariç)", money(r.hizmet)]);
   s.push(["CAP", $("capYili").value + " · " + (r.capVar ? "CAP sonrası" : (r.sonra > 0 ? "Bu işlemde tamamlanıyor" : "CAP öncesi"))]);
-  s.push(["Bölge payı", pct(r.bolgeOran)]);
+  s.push(["Bölge payı", r.capVar ? "%0 (CAP sonrası)" : (r.sonra > 0 ? pct(r.bolgeOran) + " × " + money(r.once) + ", %0 × " + money(r.sonra) : pct(r.bolgeOran))]);
   s.push(["Koçluk", r.koclukVar ? pct(r.kocOran) : "Yok"]);
   s.push(["Fatura", r.faturaVar ? "Kesildi (%20 KDV)" : "Kesilmedi"]);
   s.push(["Tahsil edilen", money(r.tahsil)]);
@@ -528,8 +579,22 @@ function eskiKopya(t) {
   ta.remove(); return ok;
 }
 
+/* ---------- tema ---------- */
+function temaUygula(koyu) {
+  document.body.classList.toggle("dark", koyu);
+  document.documentElement.style.colorScheme = koyu ? "dark" : "light";
+  $("temaBtn").innerText = koyu ? "☀️" : "🌙";
+}
+function temaDegistir() {
+  const koyu = !document.body.classList.contains("dark");
+  temaUygula(koyu);
+  try { localStorage.setItem("kwKomisyonTema", koyu ? "koyu" : "acik"); } catch (e) {}
+}
+
 /* ---------- açılış ---------- */
 window.onload = () => {
+  let tema = null; try { tema = localStorage.getItem("kwKomisyonTema"); } catch (e) {}
+  temaUygula(tema === "koyu");
   const yillar = Object.keys(AYAR.capLimit).sort();
   $("capYili").innerHTML = yillar.map(y => `<option value="${y}">${y}</option>`).join("");
   const buYil = String(new Date().getFullYear());
