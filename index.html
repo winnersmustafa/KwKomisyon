@@ -246,7 +246,7 @@
     <option value="0.27">%27</option>
     <option value="0.324">%32,4</option>
   </select>
-  <small id="bolgeNot">Bölge payı işin durumuna göre %27 anlaşılabilir. CAP sonrasında bölge payı alınmaz.</small>
+  <small id="bolgeNot">Bölge müdürlüğü bedelidir.</small>
 </div>
 
 <!-- 5) Koçluk -->
@@ -448,7 +448,7 @@ function updateColors() {
   b.className = "std-input " + (capEvet || b.value === "0.27" ? "bg-yes" : "bg-no");
   $("bolgeNot").innerText = capEvet
     ? "CAP olduğunuz için bölge müdürlüğü payı alınmaz."
-    : "Bölge payı işin durumuna göre %27 anlaşılabilir. CAP sonrasında bölge payı alınmaz.";
+    : "Bölge müdürlüğü bedelidir.";
 }
 
 /* ---------- katkı payı: 4 kişide CAP otomatik EVET ---------- */
