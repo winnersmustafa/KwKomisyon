@@ -239,7 +239,7 @@
   <select id="royaltySec" class="std-input readonly-input" disabled aria-readonly="true">
     <option>%12</option>
   </select>
-  <small>Her durumda zorunludur, banka ile ödenir.</small>
+  <small>Marka royalty bedelidir.</small>
 
   <label>Bölge Müdürlüğü Payı</label>
   <select id="bolgeOran" onchange="updateColors(); saveState(); runAll();">
@@ -447,7 +447,7 @@ function updateColors() {
   b.disabled = capEvet;
   b.className = "std-input " + (capEvet || b.value === "0.27" ? "bg-yes" : "bg-no");
   $("bolgeNot").innerText = capEvet
-    ? "CAP olduğunuz için bölge müdürlüğü payı alınmaz (%0). Sadece royalty (%12) ödenir."
+    ? "CAP olduğunuz için bölge müdürlüğü payı alınmaz."
     : "Bölge payı işin durumuna göre %27 anlaşılabilir. CAP sonrasında bölge payı alınmaz.";
 }
 
