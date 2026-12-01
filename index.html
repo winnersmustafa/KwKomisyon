@@ -177,7 +177,7 @@
   <div id="kalanBox">
     <label>CAP'e Kalan Tutar <span style="font-weight: 500; color: var(--text-muted);">(isteğe bağlı)</span></label>
     <input type="text" inputmode="numeric" id="capKalan" class="std-input" placeholder="" oninput="fmtInput(this); runAll();">
-    <small>Boş bırakırsanız yılın başında olduğunuz varsayılır. Bu işlemle CAP'i geçiyorsanız aşan kısım CAP sonrası oranla hesaplanır.</small>
+    <small>Boş bırakırsanız CAP döneminizin başında olduğunuz varsayılır. Bu işlemle CAP'i geçiyorsanız aşan kısım CAP sonrası oranla hesaplanır.</small>
   </div>
 </div>
 
@@ -195,10 +195,11 @@
 <div class="card settings-card no-print">
   <label>Koçluk Aldın mı?</label>
   <select id="kocluk" onchange="updateColors(); saveState(); runAll();">
-    <option value="HAYIR">HAYIR</option>
-    <option value="EVET">EVET</option>
+    <option value="0">HAYIR</option>
+    <option value="10">EVET · %10</option>
+    <option value="4.4">EVET · %4,4</option>
   </select>
-  <small>CAP öncesi %10, CAP olduysanız %4,4. CAP'in bu işlemde tamamlandığı durumda işlemin tamamı %10 üzerinden hesaplanır.</small>
+  <small>Daha önce CAP olduysanız (ör. önceki dönemlerde) şu an CAP olmasanız da %4,4 seçin. CAP "EVET" iken koçluk %4,4'e sabitlenir.</small>
 </div>
 
 <!-- 6) Fatura -->
@@ -277,7 +278,7 @@ const AYAR = {
   },
   royalty: 0.12,                  // Her durumda, hizmet bedelinin tamamı
   bolgePayi: [0.324, 0.27],       // Sadece CAP öncesi kısım (seçim listesi koddaki <select>'te)
-  kocluk: { capOncesi: 0.10, capSonrasi: 0.044 },  // CAP'in tamamlandığı işlemde tamamı capOncesi
+  koclukCap: 0.044,               // CAP olan danışman için sabit koçluk oranı (seçenekler koddaki <select>'te)
   kdv: 0.20,
   satisTaraf: [ { v: "2", t: "Tek Taraf (%2)" }, { v: "4", t: "İki Taraf (%4)" }, { v: "ozel", t: "Özel Oran…" } ],
   kiraTaraf:  [ { v: "1", t: "Tek Taraf (1 Kira)" }, { v: "ozel", t: "Özel Oran…" } ],
@@ -364,7 +365,11 @@ function updateColors() {
   $("capTebrik").style.display = $("cap").value === "EVET" ? "block" : "none";
   $("kalanBox").style.display = $("cap").value === "EVET" ? "none" : "block";
   const k = $("kocluk");
-  k.className = k.value === "EVET" ? "std-input bg-no" : "std-input bg-yes";
+  // CAP EVET iken %10 seçilemez, %4,4'e kilitlenir.
+  const capEvet = $("cap").value === "EVET";
+  k.querySelector('option[value="10"]').disabled = capEvet;
+  if (capEvet && k.value === "10") k.value = "4.4";
+  k.className = k.value === "0" ? "std-input bg-yes" : "std-input bg-no";
   $("bolgeOran").className = "std-input " + ($("bolgeOran").value === "0.27" ? "bg-yes" : "bg-no");
 }
 
@@ -379,7 +384,8 @@ function getKalan() {
 function hesapla(hizmet) {
   const capVar = $("cap").value === "EVET";
   const faturaVar = $("fatura").value === "EVET";
-  const koclukVar = $("kocluk").value === "EVET";
+  const kocSecim = parseFloat($("kocluk").value) / 100 || 0;
+  const koclukVar = kocSecim > 0;
   const bolgeOran = parseFloat($("bolgeOran").value);
 
   const once = capVar ? 0 : Math.min(hizmet, getKalan());
@@ -388,7 +394,8 @@ function hesapla(hizmet) {
   const royalty = hizmet * AYAR.royalty;
   const bolge = once * bolgeOran;
   const kw = royalty + bolge;
-  const kocOran = koclukVar ? (capVar ? AYAR.kocluk.capSonrasi : AYAR.kocluk.capOncesi) : 0;
+  // CAP EVET → %4,4'e kilitli; değilse seçilen oran işlemin tamamına uygulanır.
+  const kocOran = koclukVar ? (capVar ? AYAR.koclukCap : kocSecim) : 0;
   const kocluk = hizmet * kocOran;
   const kdv = faturaVar ? hizmet * AYAR.kdv : 0;
   const netHaric = hizmet - kw - kocluk;
@@ -401,7 +408,7 @@ function runAll() {
   const yil = $("capYili").value;
   const limit = getLimit();
   $("capRakam").value = fmt(limit) + " ₺";
-  $("capKalan").placeholder = fmt(limit) + " ₺ (yılın başı)";
+  $("capKalan").placeholder = fmt(limit) + " ₺ (dönem başı)";
 
   const hizmet = parseNum($("satis").value);
   const r = hesapla(hizmet);
