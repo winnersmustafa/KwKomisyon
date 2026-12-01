@@ -63,6 +63,7 @@
 
   .bg-yes { background-color: #d1fae5 !important; color: #065f46 !important; border-color: #34d399 !important; font-weight: bold; }
   .bg-no { background-color: #fee2e2 !important; color: #991b1b !important; border-color: #f87171 !important; font-weight: bold; }
+  .bg-mid { background-color: #fff1f0 !important; color: #b45353 !important; border-color: #fca5a5 !important; font-weight: bold; }
 
   #capTebrik { color: var(--success); font-weight: 700; font-size: 13px; margin-top: 8px; display: none; }
 
@@ -134,6 +135,7 @@
   body.dark .readonly-input { background: rgba(255,255,255,0.04); color: #cbd5e1; }
   body.dark .bg-yes { background-color: #064e3b !important; color: #a7f3d0 !important; border-color: #10b981 !important; }
   body.dark .bg-no { background-color: #7f1d1d !important; color: #fecaca !important; border-color: #ef4444 !important; }
+  body.dark .bg-mid { background-color: #4a2626 !important; color: #fcc9c9 !important; border-color: #b45f5f !important; }
   body.dark .result-card { background: #1f2937; }
   body.dark .warning { color: #f87171; }
   body.dark .info { color: #fdba74; }
@@ -224,8 +226,8 @@
 <div class="card settings-card no-print">
   <label>Bölge Müdürlüğü Payı</label>
   <select id="bolgeOran" onchange="updateColors(); saveState(); runAll();">
-    <option value="0.324">%32,4</option>
     <option value="0.27">%27</option>
+    <option value="0.324">%32,4</option>
   </select>
   <small id="bolgeNot">Royalty (%12) her durumda zorunludur. Bölge payı işin durumuna göre %27 anlaşılabilir. CAP sonrasında bölge payı alınmaz.</small>
 </div>
@@ -235,8 +237,8 @@
   <label>Koçluk Aldın mı?</label>
   <select id="kocluk" onchange="updateColors(); saveState(); runAll();">
     <option value="0">HAYIR</option>
-    <option value="10">EVET · %10</option>
     <option value="4.4">EVET · %4,4</option>
+    <option value="10">EVET · %10</option>
   </select>
   <small>Daha önce CAP olduysanız (ör. önceki dönemlerde) şu an CAP olmasanız da %4,4 seçin. CAP "EVET" iken koçluk %4,4'e sabitlenir.</small>
 </div>
@@ -272,7 +274,7 @@
   </div>
 
   <div class="result-row">
-    <div style="flex: 1;"><span style="font-weight: bold;">KW Ödeme</span><small>Banka yoluyla ödenecek tutar (Fatura almayı unutma).</small>
+    <div style="flex: 1;"><span style="font-weight: bold;">KW Ödeme</span><small id="kwNot">Banka yoluyla ödenecek tutar (Fatura almayı unutma).</small>
       <div class="breakdown">
         <div><span>Royalty (%12)</span><span id="royalty">0 ₺</span></div>
         <div><span id="bolgeLbl">Bölge payı (%32,4)</span><span id="bolge">0 ₺</span></div>
@@ -409,7 +411,7 @@ function updateColors() {
   const capEvet = $("cap").value === "EVET";
   k.querySelector('option[value="10"]').disabled = capEvet;
   if (capEvet && k.value === "10") k.value = "4.4";
-  k.className = k.value === "0" ? "std-input bg-yes" : "std-input bg-no";
+  k.className = "std-input " + (k.value === "0" ? "bg-yes" : (k.value === "4.4" ? "bg-mid" : "bg-no"));
   // CAP EVET iken bölge payı alınmaz: seçim kilitlenir.
   const b = $("bolgeOran");
   b.disabled = capEvet;
@@ -494,6 +496,11 @@ function runAll() {
   else $("bolgeLbl").innerText = "Bölge payı (" + pct(r.bolgeOran) + ")";
   $("bolge2Row").style.display = parcali ? "flex" : "none";
   $("bolge2Lbl").innerText = "Bölge payı (%0 × " + money(r.sonra) + ")";
+  // %27 bölge payı elden, royalty (ve %32,4 bölge payı) bankadan ödenir.
+  const bolgeElden = r.bolge > 0 && r.bolgeOran === 0.27;
+  $("kwNot").innerHTML = bolgeElden
+    ? "Royalty <b>" + money(r.royalty) + "</b> banka yoluyla (fatura almayı unutma), bölge payı <b>" + money(r.bolge) + "</b> elden ödenir."
+    : "Banka yoluyla ödenecek tutar (Fatura almayı unutma).";
   $("koclukOdeme").innerText = money(r.kocluk);
   $("elde").innerText = money(r.elde);
   $("netSub").style.display = r.faturaVar ? "block" : "none";
@@ -548,8 +555,9 @@ function ozetSatirlari() {
   s.push(["Fatura", r.faturaVar ? "Kesildi (%20 KDV)" : "Kesilmedi"]);
   s.push(["Tahsil edilen", money(r.tahsil)]);
   s.push(["KW ödeme", money(r.kw)]);
-  s.push(["  Royalty", money(r.royalty)]);
-  s.push(["  Bölge payı", money(r.bolge)]);
+  const elden = r.bolge > 0 && r.bolgeOran === 0.27;
+  s.push(["  Royalty", money(r.royalty) + (elden ? " (banka)" : "")]);
+  s.push(["  Bölge payı", money(r.bolge) + (elden ? " (elden)" : "")]);
   if (r.koclukVar) s.push(["Koçluk bedeli", money(r.kocluk)]);
   s.push(["Elde kalan", money(r.elde)]);
   if (r.faturaVar) { s.push(["  Ödenecek KDV", money(r.kdv)]); s.push(["  KDV hariç net", money(r.netHaric)]); }
@@ -594,7 +602,7 @@ function temaDegistir() {
 /* ---------- açılış ---------- */
 window.onload = () => {
   let tema = null; try { tema = localStorage.getItem("kwKomisyonTema"); } catch (e) {}
-  temaUygula(tema === "koyu");
+  temaUygula(tema !== "acik");   // varsayılan koyu
   const yillar = Object.keys(AYAR.capLimit).sort();
   $("capYili").innerHTML = yillar.map(y => `<option value="${y}">${y}</option>`).join("");
   const buYil = String(new Date().getFullYear());
